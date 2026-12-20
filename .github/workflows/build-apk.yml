@@ -21,11 +21,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Установка Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Принятие лицензий SDK
-        run: yes | sdkmanager --licenses || true
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Установка NDK нужной версии
+        run: |
+          NDK_VER=$(grep -oP 'ndkVersion\s+"\K[^"]+' TMessagesProj/build.gradle | head -1)
+          echo "Проект требует NDK: $NDK_VER"
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VER}" "cmake;3.22.1"
 
       - name: Сборка APK
         run: |
@@ -38,3 +41,4 @@ jobs:
         with:
           name: Telegram-Mod-APK
           path: TMessagesProj/build/outputs/apk/afat/debug/*.apk
+
