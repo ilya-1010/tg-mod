@@ -1,0 +1,40 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Загрузка кода с подмодулями
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Установка Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Установка Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Принятие лицензий SDK
+        run: yes | sdkmanager --licenses || true
+
+      - name: Сборка APK
+        run: |
+          cd TMessagesProj
+          chmod +x gradlew
+          ./gradlew assembleAfatDebug --no-daemon --stacktrace
+
+      - name: Загрузка APK как артефакта
+        uses: actions/upload-artifact@v4
+        with:
+          name: Telegram-Mod-APK
+          path: TMessagesProj/build/outputs/apk/afat/debug/*.apk
